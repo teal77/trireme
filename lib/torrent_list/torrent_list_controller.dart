@@ -72,7 +72,7 @@ class TorrentListController {
     }
   }
 
-  int getItemCount() => _torrentItems == null ? 0 : _torrentItems.length;
+  int getItemCount() => _torrentItems.length;
 
   TorrentItem getItemAt(int index) => _torrentItems[index];
 

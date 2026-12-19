@@ -481,7 +481,7 @@ Widget _getSortingButton(SortCriteria currentSortingCriterion, bool reverseSort,
               Builder(
                 builder: (context) => Icon(
                   reverseSort ? Icons.arrow_downward : Icons.arrow_upward,
-                  color: DefaultTextStyle.of(context).style.color?.withOpacity(0.6),
+                  color: DefaultTextStyle.of(context).style.color?.withValues(alpha: 0.6),
                 ),
               )
           ],

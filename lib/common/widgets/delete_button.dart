@@ -47,6 +47,7 @@ class DeleteButton extends StatelessWidget {
         deleteCallback(true);
         break;
       case DeleteOptions.dontDelete:
+      case null:
         break;
     }
   }
