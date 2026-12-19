@@ -91,11 +91,10 @@ class _TorrentFileList extends StatefulWidget {
   final File root;
 
   const _TorrentFileList(
-      {Key? key,
+      {super.key,
       required this.torrentId,
       required this.torrentFiles,
-      required this.root})
-      : super(key: key);
+      required this.root});
 
   @override
   State createState() {

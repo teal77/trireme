@@ -66,7 +66,7 @@ class _MoveStorage extends StatefulWidget {
   final String torrentId;
   final String currentPath;
 
-  const _MoveStorage({Key? key, required this.torrentId, required this.currentPath}) : super(key: key);
+  const _MoveStorage({super.key, required this.torrentId, required this.currentPath});
 
   @override
   State createState() => _MoveStorageState();

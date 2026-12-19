@@ -56,8 +56,7 @@ class _MaxSpeedSetting extends StatefulWidget {
   final bool isDownloadSpeed;
 
   const _MaxSpeedSetting(
-      {Key? key, required this.torrentId, required this.currentMaxSpeed, required this.isDownloadSpeed})
-      : super(key: key);
+      {super.key, required this.torrentId, required this.currentMaxSpeed, required this.isDownloadSpeed});
 
   @override
   State createState() {
