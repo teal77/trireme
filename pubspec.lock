@@ -420,8 +420,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v1.3.6"
-      resolved-ref: d93b16bac038dde610e9454fd18518c2f708281a
+      ref: "v1.3.7"
+      resolved-ref: d678e35cf9f79a0c46f54e6c59d6fb6a47a64b35
       url: "https://github.com/teal77/trireme_client.git"
     source: git
     version: "0.0.1"

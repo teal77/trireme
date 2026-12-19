@@ -25,6 +25,7 @@ import 'package:duration/duration.dart';
 import 'package:trireme_client/deserialization.dart';
 
 import 'package:trireme/common/bytesize.dart';
+import 'package:trireme/common/strings.dart';
 import 'package:trireme/torrent_list/torrent_item.dart';
 
 class TorrentDetailsController {
@@ -134,7 +135,10 @@ class TorrentDetailsController {
   }
 
   String getLastSeenComplete() {
-    var lastSeenComplete = DateTime.fromMillisecondsSinceEpoch(torrentDetail.lastSeenComplete * 1000);
+    if (torrentDetail.lastSeenComplete == null) return "";
+    if (torrentDetail.lastSeenComplete == 0) return Strings.detailNeverSeenComplete;
+
+    var lastSeenComplete = DateTime.fromMillisecondsSinceEpoch(torrentDetail.lastSeenComplete! * 1000);
     var since = DateTime.now().difference(lastSeenComplete);
 
     if (since.inDays > 365) {

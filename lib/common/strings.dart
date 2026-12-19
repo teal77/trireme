@@ -120,6 +120,7 @@ class Strings {
   static String detailCompletedLabel = "Completed:";
   static String detailSeedingTime = "Seeding time:";
   static String detailLastSeenComplete = "Last seen complete:";
+  static String detailNeverSeenComplete = "Never";
   static String detailStatusSubHeader = "STATUS";
   static String detailRatioLabel = "Ratio";
   static String detailUp = "Up";

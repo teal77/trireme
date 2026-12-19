@@ -329,7 +329,7 @@ class _TorrentDetail extends StatelessWidget {
             ),
           ),
           Offstage(
-            offstage: torrentDetail.isFinished,
+            offstage: torrentDetail.lastSeenComplete == null || torrentDetail.isFinished,
             child: Padding(
               padding: const EdgeInsets.only(top: 4.0),
               child: Text(
