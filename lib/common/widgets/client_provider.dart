@@ -155,7 +155,7 @@ class ClientProviderState extends State<ClientProvider>
 class _ClientProviderInherited extends InheritedWidget {
   final ClientProviderState? state;
 
-  const _ClientProviderInherited({super.key, this.state, required super.child});
+  const _ClientProviderInherited({this.state, required super.child});
 
   @override
   bool updateShouldNotify(_ClientProviderInherited oldWidget) {

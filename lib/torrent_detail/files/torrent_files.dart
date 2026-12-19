@@ -91,8 +91,7 @@ class _TorrentFileList extends StatefulWidget {
   final File root;
 
   const _TorrentFileList(
-      {super.key,
-      required this.torrentId,
+      {required this.torrentId,
       required this.torrentFiles,
       required this.root});
 

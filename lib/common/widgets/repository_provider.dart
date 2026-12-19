@@ -56,7 +56,7 @@ class RepositoryProvider extends StatelessWidget {
 class _RepositoryProviderInternal extends StatefulWidget {
   final Widget child;
 
-  const _RepositoryProviderInternal({super.key, required this.child});
+  const _RepositoryProviderInternal({required this.child});
 
   @override
   State<StatefulWidget> createState() {
@@ -131,7 +131,7 @@ class RepositoryProviderState extends State<_RepositoryProviderInternal>
 class _RepositoryProviderInherited extends InheritedWidget {
   final RepositoryProviderState state;
 
-  const _RepositoryProviderInherited({super.key, required this.state, required super.child});
+  const _RepositoryProviderInherited({required this.state, required super.child});
 
   @override
   bool updateShouldNotify(_RepositoryProviderInherited oldWidget) {
