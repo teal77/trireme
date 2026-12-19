@@ -130,26 +130,24 @@ class _AppearanceSettingsState extends State<AppearanceSettings> {
             ],
           );
         });
-    if (color != null) {
-      await saveAppColor(color);
-      var newPreference =
-          PreferenceProvider.of(context).apply(appThemeColor: color);
-      PreferenceProvider.updatePreference(context, newPreference);
-    }
+    if (color == null || !mounted) return;
+    var newPreference = PreferenceProvider.of(context).apply(appThemeColor: color);
+    PreferenceProvider.updatePreference(context, newPreference);
+    await saveAppColor(color);
   }
 
   void setThemeMode(ThemeMode? themeMode) async {
     if (themeMode == null) return;
-    await saveThemeMode(themeMode);
     var newPreference = PreferenceProvider.of(context).apply(themeMode: themeMode);
     PreferenceProvider.updatePreference(context, newPreference);
+    await saveThemeMode(themeMode);
   }
 
   void setByteSizeStyle(ByteSizeStyle? b) async {
     if (b == null) return;
-    await saveByteSizeStyle(b);
     var newPreference = PreferenceProvider.of(context).apply(byteSizeStyle: b);
     PreferenceProvider.updatePreference(context, newPreference);
+    await saveByteSizeStyle(b);
   }
 }
 
