@@ -1,0 +1,118 @@
+# Builds and signs the github flavor when a version tag is pushed, then attaches
+# the APK to a draft release. Nothing is public until the draft is published.
+#
+# Required repository secrets:
+#   KEYSTORE_BASE64    output of: base64 -w0 release.jks
+#   KEYSTORE_PASSWORD  storePassword
+#   KEY_ALIAS          keyAlias
+#   KEY_PASSWORD       keyPassword
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      APK: build/app/outputs/flutter-apk/app-github-release.apk
+      # SHA-256 of the certificate that signed the published releases. Updates
+      # only install over an existing app if the certificate is the same.
+      CERT_SHA256: 6587cca2d18415fbe439c2e1854a4df80c40461fb14024811e168bf4e0aff7c4
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check tag and read versions
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          app_version="$(sed -nE 's/^ *versionName "(.*)"/\1/p' android/app/build.gradle)"
+          if [ "$version" != "$app_version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match versionName $app_version in build.gradle"
+            exit 1
+          fi
+          flutter_version="$(sed -nE 's/^ +flutter: "([0-9.]+)"$/\1/p' pubspec.yaml)"
+          if [ -z "$flutter_version" ]; then
+            echo "::error::No pinned Flutter version found in pubspec.yaml"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "FLUTTER_VERSION=$flutter_version" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Flutter
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/flutter/bin/flutter" --version
+
+      - name: Get dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Set up signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret $name is not set"
+              exit 1
+            fi
+          done
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          # Backslashes are escape characters in .properties files
+          {
+            printf 'storeFile=%s\n' "$RUNNER_TEMP/release.jks"
+            printf 'storePassword=%s\n' "${KEYSTORE_PASSWORD//\\/\\\\}"
+            printf 'keyAlias=%s\n' "${KEY_ALIAS//\\/\\\\}"
+            printf 'keyPassword=%s\n' "${KEY_PASSWORD//\\/\\\\}"
+          } > android/key.properties
+
+      - name: Build APK
+        run: flutter build apk --release --flavor github
+
+      - name: Check signing certificate
+        run: |
+          build_tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -n 1)"
+          certs="$("$build_tools/apksigner" verify --print-certs "$APK")"
+          echo "$certs"
+          if ! grep -qi "certificate SHA-256 digest: $CERT_SHA256" <<< "$certs"; then
+            echo "::error::APK is not signed with the certificate used for previous releases"
+            exit 1
+          fi
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Notes come from this version's changelog section, or Unreleased if it has none
+          section() {
+            awk -v heading="## [$1]" '
+              index($0, "## [") == 1 { found = (index($0, heading) == 1); next }
+              found' CHANGELOG.MD
+          }
+          notes="$(section "$VERSION")"
+          if [ -z "$notes" ]; then
+            notes="$(section Unreleased)"
+          fi
+          args=(--draft --verify-tag --title "$VERSION" --notes "$notes")
+          if [[ "$VERSION" == *-* ]]; then
+            args+=(--prerelease)
+          fi
+          gh release create "$GITHUB_REF_NAME" "$APK" --repo "$GITHUB_REPOSITORY" "${args[@]}"
