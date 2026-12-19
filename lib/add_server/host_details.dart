@@ -26,7 +26,7 @@ class HostDetails extends StatefulWidget {
   const HostDetails({super.key});
 
   @override
-  _HostDetailsState createState() => _HostDetailsState();
+  State<HostDetails> createState() => _HostDetailsState();
 }
 
 class _HostDetailsState extends State<HostDetails> {

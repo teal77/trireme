@@ -39,7 +39,7 @@ class AppearanceSettings extends StatefulWidget {
   const AppearanceSettings({super.key});
 
   @override
-  _AppearanceSettingsState createState() => _AppearanceSettingsState();
+  State<AppearanceSettings> createState() => _AppearanceSettingsState();
 }
 
 class _AppearanceSettingsState extends State<AppearanceSettings> {

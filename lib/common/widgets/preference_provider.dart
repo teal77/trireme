@@ -27,7 +27,7 @@ class PreferenceProvider extends StatefulWidget {
   const PreferenceProvider(this.child, {super.key});
 
   @override
-  _PreferenceProviderState createState() => _PreferenceProviderState();
+  State<PreferenceProvider> createState() => _PreferenceProviderState();
 
   static Preferences of(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<_PreferenceProviderInherited>()

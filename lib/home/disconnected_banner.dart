@@ -27,7 +27,7 @@ class DisconnectedBanner extends StatefulWidget {
   const DisconnectedBanner({super.key});
 
   @override
-  _DisconnectedBannerState createState() => _DisconnectedBannerState();
+  State<DisconnectedBanner> createState() => _DisconnectedBannerState();
 }
 
 class _DisconnectedBannerState extends State<DisconnectedBanner>

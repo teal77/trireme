@@ -29,7 +29,7 @@ class SessionPausedBanner extends StatefulWidget {
   const SessionPausedBanner({super.key});
 
   @override
-  _SessionPausedBannerState createState() => _SessionPausedBannerState();
+  State<SessionPausedBanner> createState() => _SessionPausedBannerState();
 }
 
 class _SessionPausedBannerState extends State<SessionPausedBanner>

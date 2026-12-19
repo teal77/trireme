@@ -142,7 +142,7 @@ class SpeedLimitSetter extends StatefulWidget {
   const SpeedLimitSetter(this.isForDownloadSpeed, this.repository, {super.key});
 
   @override
-  _SpeedLimitSliderState createState() => _SpeedLimitSliderState();
+  State<SpeedLimitSetter> createState() => _SpeedLimitSliderState();
 }
 
 class _SpeedLimitSliderState extends State<SpeedLimitSetter> {
