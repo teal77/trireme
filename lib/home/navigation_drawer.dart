@@ -163,7 +163,7 @@ class _SelectedServerState extends State<SelectedServer> {
             )));
   }
 
-  _fetchFreeSpace() async {
+  Future<void> _fetchFreeSpace() async {
     final fs = await repository.getFreeSpace();
     final paused = await repository.isSessionPaused();
     setState(() {
@@ -172,7 +172,7 @@ class _SelectedServerState extends State<SelectedServer> {
     });
   }
 
-  _toggleSessionPause() async {
+  Future<void> _toggleSessionPause() async {
     final oldIsPaused = isPaused;
     setState(() {
       isPaused = !oldIsPaused;
