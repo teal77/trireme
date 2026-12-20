@@ -40,15 +40,17 @@ class TorrentList extends StatefulWidget {
 
 class TorrentListState extends State<TorrentList> with TriremeProgressBarMixin {
   late TorrentListController controller;
+  Future<String>? emptyText;
 
   TorrentListState() {
-    controller = TorrentListController(update, onSelectedItemsChanged);
+    controller = TorrentListController(update, onListLoaded, onSelectedItemsChanged);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     controller.repository = RepositoryProvider.repositoryOf(context);
+    emptyText = controller.getEmptyText();
   }
 
   @override
@@ -81,7 +83,11 @@ class TorrentListState extends State<TorrentList> with TriremeProgressBarMixin {
                 })),
         Offstage(
           offstage: controller.getItemCount() != 0,
-          child: Text(controller.getEmptyText()),
+          child: FutureBuilder<String>(
+            future: emptyText,
+            builder: (context, snapshot) =>
+                Text(snapshot.data ?? Strings.homeLoadingEmptyText),
+          ),
         )
       ],
     );
@@ -96,6 +102,12 @@ class TorrentListState extends State<TorrentList> with TriremeProgressBarMixin {
   void update() {
     setState(() {
       //nop
+    });
+  }
+
+  void onListLoaded() {
+    setState(() {
+      emptyText = controller.getEmptyText();
     });
   }
 

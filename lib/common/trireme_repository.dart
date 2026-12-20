@@ -240,6 +240,10 @@ class TriremeRepository {
     return client.addTorrentFile(fileName, fileDump, options);
   }
 
+  Future<int> getTotalTorrentCount() async {
+    return (await client.getTorrentCounts()).total();
+  }
+
   Future<FilterTree> getFilterTree() {
     return client.getFilterTree();
   }

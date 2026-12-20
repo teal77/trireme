@@ -24,21 +24,24 @@ import 'package:rxdart/rxdart.dart';
 import 'package:trireme_client/trireme_client.dart';
 
 import 'package:trireme/common/common.dart';
+import 'package:trireme/home/home_controller.dart';
 
 import 'torrent_item.dart';
 
 typedef OnStateUpdated = void Function();
+typedef OnListLoaded = void Function();
 typedef OnSelectedItemsChanged = void Function(int selectedCount);
 
 class TorrentListController {
   static const _tag = "TorrentListController";
 
   final OnStateUpdated stateUpdateCallback;
+  final OnListLoaded listLoadedCallback;
   final OnSelectedItemsChanged selectedItemsChangedCallback;
 
-  late TriremeRepository _repository;
+  TriremeRepository? _repository;
 
-  List<TorrentItem> _torrentItems = [];
+  List<TorrentItem>? _torrentItems; //null until loaded
   final List<TorrentItem> _selectedTorrentItems = [];
 
   SortCriteria _sortCriterion = SortCriteria.name;
@@ -49,32 +52,41 @@ class TorrentListController {
   StreamSubscription? _eventsStreamSubscription;
 
   TorrentListController(
-      this.stateUpdateCallback, this.selectedItemsChangedCallback);
+      this.stateUpdateCallback, this.listLoadedCallback, this.selectedItemsChangedCallback);
 
   set repository(TriremeRepository repository) {
+    if (repository != _repository) _torrentItems = null;
     _repository = repository;
     listenForTorrentListUpdates();
     listenForRpcEvents();
     getFilteredTorrentList();
   }
 
-  TriremeRepository get repository => _repository;
+  TriremeRepository get repository => _repository!;
 
-  String getEmptyText() {
-    if (!repository.isReady()) {
-      return "Loading...";
+  Future<String> getEmptyText() async {
+    var servers = await HomePageController().getSavedServers();
+    if (servers.isEmpty) return Strings.homeNoServerEmptyText;
+    if (_torrentItems == null) return Strings.homeLoadingEmptyText;
+    if (_torrentItems!.isNotEmpty || _filterSpec != FilterSpec.all) {
+      return Strings.homeNoTorrentsEmptyText;
     }
 
-    if (getItemCount() == 0) {
-      return "No torrents";
-    } else {
-      return "";
+    //The count takes a moment to update after a torrent is removed
+    await Future<void>.delayed(const Duration(seconds: 1));
+    try {
+      if (await repository.getTotalTorrentCount() > 0) {
+        return "${Strings.homeNoTorrentsEmptyText} for ${repository.client.username}";
+      }
+    } catch (e) {
+      Log.d(_tag, e.toString()); //Deluge 1 does not have this count
     }
+    return Strings.homeNoTorrentsEmptyText;
   }
 
-  int getItemCount() => _torrentItems.length;
+  int getItemCount() => _torrentItems?.length ?? 0;
 
-  TorrentItem getItemAt(int index) => _torrentItems[index];
+  TorrentItem getItemAt(int index) => _torrentItems![index];
 
   Future getFilteredTorrentList() async {
     if (!repository.isReady()) {
@@ -87,7 +99,7 @@ class TorrentListController {
       if (e is DelugeRpcError || e is SocketException) {
         Log.e(_tag, e.toString());
         await Future<void>.delayed(const Duration(seconds: 1));
-        getFilteredTorrentList();
+        return getFilteredTorrentList();
       } else {
         rethrow;
       }
@@ -95,7 +107,7 @@ class TorrentListController {
 
     sort(_sortCriterion, _reverseSort);
 
-    stateUpdateCallback();
+    listLoadedCallback();
   }
 
   void listenForTorrentListUpdates() {
@@ -150,9 +162,9 @@ class TorrentListController {
   }
 
   void _updateTorrent(TorrentItem torrentItem) {
-    var pos = _torrentItems.indexWhere((t) => t.id == torrentItem.id);
+    var pos = _torrentItems?.indexWhere((t) => t.id == torrentItem.id) ?? -1;
     if (pos >= 0) {
-      _torrentItems[pos] = torrentItem;
+      _torrentItems![pos] = torrentItem;
     } else {
       repository.unsubscribeFromTorrentListUpdates(torrentItem);
     }
@@ -162,9 +174,7 @@ class TorrentListController {
     _sortCriterion = criterion;
     _reverseSort = reverse;
 
-    if (_torrentItems.isNotEmpty) {
-      _torrentItems.sort(reverse ? _comparators[criterion]!.reversed() : _comparators[criterion]);
-    }
+    _torrentItems?.sort(reverse ? _comparators[criterion]!.reversed() : _comparators[criterion]);
   }
 
   void filter(FilterSpec filterSpec) {
@@ -239,14 +249,14 @@ class TorrentListController {
 
   void selectAll() {
     _selectedTorrentItems.clear();
-    _selectedTorrentItems.addAll(_torrentItems);
+    _selectedTorrentItems.addAll(_torrentItems ?? []);
     selectedItemsChangedCallback(_selectedTorrentItems.length);
     stateUpdateCallback();
   }
 
   void invertSelection() {
     var invertedSelection =
-        _torrentItems.where((t) => !isItemSelected(t)).toList();
+        (_torrentItems ?? []).where((t) => !isItemSelected(t)).toList();
     _selectedTorrentItems.clear();
     _selectedTorrentItems.addAll(invertedSelection);
     selectedItemsChangedCallback(_selectedTorrentItems.length);

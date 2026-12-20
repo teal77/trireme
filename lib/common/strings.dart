@@ -43,8 +43,9 @@ class Strings {
   static String homeLabelTooltip = "Label torrents";
   static String homeAddServerSnackbarText = "Add a server";
   static String homeAddServerSnackbarAction = "ADD SERVER";
-  static String homeNoServerEmptyText = "No servers configured";
+  static String homeNoServerEmptyText = "No servers added";
   static String homeLoadingEmptyText = "Loading...";
+  static String homeNoTorrentsEmptyText = "No torrents";
   static String homeAddServerDrawerButtonText = "Add a server";
   static String homeSortTooltip = "Sort";
   static String homeSortByName = "Name";

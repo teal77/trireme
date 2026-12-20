@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Assign a name to a server in Settings > Servers
+- Show a hint when the torrent list is empty but other users have torrents on the server
 
 ### Changed
 
@@ -17,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fix torrent details not loading when connected to Deluge 1.3
+- Fix torrent list showing "Loading..." when no server is added
 
 ## [1.5.0] - 2026-11-22
 

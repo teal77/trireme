@@ -110,7 +110,10 @@ class ServerDetailsDatabase {
     var appDataDir = await getApplicationDocumentsDirectory();
     var path = join(appDataDir.path, _dbFileName);
     _database = await openDatabase(path,
-        version: _dbVersion, onCreate: _createDb, onUpgrade: _upgradeDb);
+        version: _dbVersion,
+        onCreate: _createDb,
+        onUpgrade: _upgradeDb,
+        singleInstance: false);
   }
 
   Future addServer(ServerDBModel server) async {
