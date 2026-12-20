@@ -72,6 +72,20 @@ class _EditServerState extends State<_EditServer> {
   Widget build(BuildContext context) {
     return ListView(
       children: <Widget>[
+        ListTile(
+          title: Text(Strings.settingsServerName),
+          subtitle: Text(server.name.isEmpty
+              ? Strings.settingsServerNameNotSet
+              : server.name),
+          trailing: IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            iconSize: 20,
+            tooltip: 'Edit ${Strings.settingsServerName}',
+            onPressed: () => editField('name', Strings.settingsServerName,
+                server.name, (_) => null),
+          ),
+        ),
+        const Divider(height: 24),
         sectionHeader(Strings.settingsServerConnection),
         ListTile(
           title: Text(Strings.addServerHostLabel),
@@ -176,7 +190,13 @@ class _EditServerState extends State<_EditServer> {
     if (!mounted || result == null || result == initialValue) return;
 
     final values = server.toMap();
-    values[column] = column == 'port' ? int.parse(result) : result;
+    if (column == 'port') {
+      values[column] = int.parse(result);
+    } else if (column == 'name') {
+      values[column] = result.trim();
+    } else {
+      values[column] = result;
+    }
     final updated = ServerDBModel.fromMap(values);
     final database = ServerDetailsDatabase();
     final loading = LoadingContainer.of(context);

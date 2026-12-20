@@ -19,7 +19,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/services.dart';
 import 'package:trireme/home/session_paused_banner.dart';
 
@@ -280,7 +279,7 @@ class _HomePageState extends State<_HomePageContent> {
     var servers = await controller.getSavedServers();
     var currentServer = await controller.getSelectedServer();
     if (!mounted) return;
-    if (!mapEquals(selectedServer?.toMap(), currentServer.toMap())) {
+    if (selectedServer == null || !currentServer.hasSameConnection(selectedServer!)) {
       repository.dispose();
       repository.client.dispose();
       RepositoryProvider.of(context).setRepository(TriremeRepository());
@@ -288,6 +287,7 @@ class _HomePageState extends State<_HomePageContent> {
     } else {
       setState(() {
         this.servers = servers;
+        selectedServer = currentServer;
       });
     }
   }

@@ -31,7 +31,7 @@ import 'package:trireme/torrent_detail/files/torrent_files.dart';
 import 'package:trireme/torrent_list/torrent_list_controller.dart';
 
 const _dbFileName = "trireme.db";
-const _dbVersion = 2;
+const _dbVersion = 3;
 const _tableName = "servers";
 const _columnId = "id";
 const _columnHost = "host";
@@ -39,6 +39,7 @@ const _columnPort = "port";
 const _columnUsername = "username";
 const _columnPassword = "password";
 const _columnCertificate = "certificate";
+const _columnName = "name";
 
 class ServerDBModel {
   final int? id;
@@ -48,8 +49,21 @@ class ServerDBModel {
   final String password;
   final String certificate;
 
+  final String name;
+
   ServerDBModel._(this.id, this.host, this.port, this.username, this.password,
-      this.certificate);
+      this.certificate, this.name);
+
+  String get address => "$username@$host";
+
+  bool hasSameConnection(ServerDBModel other) {
+    return id == other.id &&
+        host == other.host &&
+        port == other.port &&
+        username == other.username &&
+        password == other.password &&
+        certificate == other.certificate;
+  }
 
   Map<String, Object> toMap() {
     var map = {
@@ -57,7 +71,8 @@ class ServerDBModel {
       _columnPort: port,
       _columnUsername: username,
       _columnPassword: password,
-      _columnCertificate: certificate
+      _columnCertificate: certificate,
+      _columnName: name
     };
 
     if (id != null) {
@@ -74,17 +89,18 @@ class ServerDBModel {
         map[_columnPort] as int,
         map[_columnUsername] as String,
         map[_columnPassword] as String,
-        map[_columnCertificate] as String);
+        map[_columnCertificate] as String,
+        map[_columnName] as String);
   }
 
   factory ServerDBModel(String host, int port, String username, String password,
       String? certificate) {
     return ServerDBModel._(
-        null, host, port, username, password, certificate ?? "");
+        null, host, port, username, password, certificate ?? "", "");
   }
 
   @override
-  String toString() => "$username@$host";
+  String toString() => name.isEmpty ? address : name;
 }
 
 class ServerDetailsDatabase {
@@ -130,15 +146,20 @@ void _createDb(Database db, int version) async {
       "$_columnPort integer not null,"
       "$_columnUsername text not null,"
       "$_columnPassword text not null,"
-      "$_columnCertificate text not null)");
+      "$_columnCertificate text not null,"
+      "$_columnName text not null default '')");
 }
 
 void _upgradeDb(Database db, int oldVersion, int newVersion) async {
-  switch (oldVersion) {
-    case 1:
-      await db.execute(
-          "alter table $_tableName add column $_columnCertificate text not null "
-          "default ''");
+  if (oldVersion < 2) {
+    await db.execute(
+        "alter table $_tableName add column $_columnCertificate text not null "
+        "default ''");
+  }
+  if (oldVersion < 3) {
+    await db.execute(
+        "alter table $_tableName add column $_columnName text not null "
+        "default ''");
   }
 }
 

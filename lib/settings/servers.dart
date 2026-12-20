@@ -83,6 +83,7 @@ class _ServerListState extends State<_ServerList> {
   Widget _buildServerTile(ServerDBModel s) {
     return ListTile(
       title: Text(s.toString()),
+      subtitle: s.name.isEmpty ? null : Text(s.address),
       onTap: () => launchServerDetails(s),
     );
   }

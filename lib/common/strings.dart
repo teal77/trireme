@@ -206,6 +206,8 @@ class Strings {
   static String settingsServers = "Servers";
   static String settingsServersInfo = "View, Edit, Remove servers";
   static String settingsServerDetails = "Server details";
+  static String settingsServerName = "Name";
+  static String settingsServerNameNotSet = "Not set";
   static String settingsServerConnection = "Connection";
   static String settingsServerCredentials = "Credentials";
   static String settingsEditServer = "Edit Server";

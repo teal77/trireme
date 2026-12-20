@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Assign a name to a server in Settings > Servers
+
 ### Changed
 
 - Android 7.0 or newer is now required
