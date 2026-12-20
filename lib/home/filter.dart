@@ -59,7 +59,7 @@ Future showFilterBottomSheet(BuildContext context, Future<FilterTree> future,
                     .map<_Filter>((e) => _Filter(e, e)));
                 labelFilters.add(_Filter(Strings.homeFilterNoLabel, ''));
               
-                return FilterSelector(stateFilters, labelFilters,
+                return _FilterSelector(stateFilters, labelFilters,
                     trackerFilters, lastSelected, onFilterSelected);
               } else if (snapshot.hasError) {
                 return ErrorPage(snapshot.error!);
@@ -73,15 +73,15 @@ Future showFilterBottomSheet(BuildContext context, Future<FilterTree> future,
       });
 }
 
-class FilterSelector extends StatefulWidget {
+class _FilterSelector extends StatefulWidget {
   final List<_Filter> stateFilters;
   final List<_Filter> labelFilters;
   final List<_Filter> trackerFilters;
   final FilterSpec lastSelected;
   final FilterSelectedCallback callback;
 
-  const FilterSelector(this.stateFilters, this.labelFilters, this.trackerFilters,
-      this.lastSelected, this.callback, {super.key});
+  const _FilterSelector(this.stateFilters, this.labelFilters, this.trackerFilters,
+      this.lastSelected, this.callback);
 
   @override
   State<StatefulWidget> createState() {
@@ -89,7 +89,7 @@ class FilterSelector extends StatefulWidget {
   }
 }
 
-class _FilterSelectorState extends State<FilterSelector> {
+class _FilterSelectorState extends State<_FilterSelector> {
   late String statusFilter;
   late String labelFilter;
   late String trackerFilter;
@@ -126,19 +126,19 @@ class _FilterSelectorState extends State<FilterSelector> {
             Strings.homeFilterByStatus,
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.0),
           ),
-          FilterChipContainer(
+          _FilterChipContainer(
               widget.stateFilters, statusFilter, onStateFilterChanged),
           Text(
             Strings.homeFilterByLabel,
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.0),
           ),
-          FilterChipContainer(
+          _FilterChipContainer(
               widget.labelFilters, labelFilter, onLabelFilterChanged),
           Text(
             Strings.homeFilterByTrackerHost,
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.0),
           ),
-          FilterChipContainer(
+          _FilterChipContainer(
               widget.trackerFilters, trackerFilter, onTrackerFilterChanged),
         ],
       ),
@@ -165,12 +165,12 @@ class _FilterSelectorState extends State<FilterSelector> {
   }
 }
 
-class FilterChipContainer extends StatefulWidget {
+class _FilterChipContainer extends StatefulWidget {
   final List<_Filter> choices;
   final String lastSelected;
   final ValueChanged<String> selectionChanged;
 
-  const FilterChipContainer(this.choices, this.lastSelected, this.selectionChanged, {super.key});
+  const _FilterChipContainer(this.choices, this.lastSelected, this.selectionChanged);
 
   @override
   State<StatefulWidget> createState() {
@@ -178,7 +178,7 @@ class FilterChipContainer extends StatefulWidget {
   }
 }
 
-class _FilterChipContainerState extends State<FilterChipContainer> {
+class _FilterChipContainerState extends State<_FilterChipContainer> {
   late String selectedChoice;
 
   @override
