@@ -1,0 +1,4 @@
+- Add assigning a name to a server in Settings > Servers
+- Show a hint when the torrent list is empty but other users have torrents on the server
+- Fix torrent details not loading when connected to Deluge 1.3
+- Fix torrent list showing "Loading..." when no server is added
